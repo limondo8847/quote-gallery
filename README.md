@@ -1,3 +1,4 @@
-元ファイル　https://drive.google.com/drive/folders/1WqZOuxO9yHGIZQvRQaInNWJcGkrHyzKI?usp=drive_link
+元ファイル　https://drive.google.com/drive/folders/1WqZOuxO9yHGIZQvRQaInNWJcGkrHyzKI?usp=drive\_link
 
-Claudeにより作成されました
+Claude\&GPT 6.3 Astraにより作成されました
+

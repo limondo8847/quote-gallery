@@ -162,6 +162,7 @@ dialog img{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-rad
     <span id="dCap"></span>
     <button id="next" aria-label="次の画像">→</button>
     <button id="again" hidden>もう一度</button>
+    <a id="discord" target="_blank" rel="noopener" hidden>元のメッセージを開く ↗</a>
     <a id="gd" href="#" target="_blank" rel="noopener">ドライブで見る</a>
     <a id="dl" href="#" download>ダウンロード</a>
     <button id="close">閉じる</button>
@@ -186,11 +187,13 @@ const DEEP = document.documentElement.classList.contains('deep'); // 画像な�
 let deepDone = !DEEP; // 直接アクセスの判定が済んだか
 let started = false;  // 最初の描画を終えたか
 
-// ファイル名 quote_<DiscordのID>.webp から投稿日時を取り出す（取れなければ null = 日付不明）
+// ファイル名にはメッセージIDだけが含まれるため、リンク先のサーバーとチャンネルは固定
+const DISCORD_CHANNEL = 'https://discord.com/channels/1076138458176819221/1352289578203086888';
+const messageIdFromName = name => name.match(/^quote_(\d{15,})/i)?.[1];
 function snowDate(name) {
-  const m = name.match(/^quote_(\d{15,})/i);
-  if (!m) return null;
-  try { return new Date(Number((BigInt(m[1]) >> 22n) + 1420070400000n)); } catch { return null; }
+  const id = messageIdFromName(name);
+  if (!id) return null;
+  try { return new Date(Number((BigInt(id) >> 22n) + 1420070400000n)); } catch { return null; }
 }
 const fmt = d => d.toLocaleDateString('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Asia/Tokyo' });
 const ymd = d => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '/'); // yyyy/mm/dd（日本時間）
@@ -357,6 +360,11 @@ function openAt(list, i, random = false, fromUrlOpen = false) {
   $('#dImg').src = src(it.id, 1200);
   $('#dImg').alt = `${it.person} の名言`;
   $('#dCap').textContent = label(it);
+  const messageId = messageIdFromName(it.name);
+  const discord = $('#discord');
+  discord.hidden = !messageId;
+  if (messageId) discord.href = `${DISCORD_CHANNEL}/${messageId}`;
+  else discord.removeAttribute('href');
   $('#gd').href = `https://drive.google.com/file/d/${it.id}/view`;
   $('#dl').href = `https://drive.usercontent.google.com/download?id=${it.id}&export=download`;
   $('#dl').setAttribute('download', it.name);
